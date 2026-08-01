@@ -1,50 +1,76 @@
-# Welcome to your Expo app 👋
+# Sistema de Gestión de Pedidos - Emprendimiento Artesanal
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil desarrollada en React Native y Expo para la gestión de pedidos de un emprendimiento de productos artesanales. La aplicación permite registrar, listar, actualizar estado y eliminar pedidos localmente mediante **SQLite**, garantizando que el vendedor pueda seguir trabajando sin conexión a internet. Además, incluye una pantalla que consume una **API REST externa** para visualizar un catálogo de productos.
 
-## Get started
+---
 
-1. Install dependencies
+## Integrantes del Grupo
+* Miguel Angel Celin Cochachi Puente de la Vega
+* Cindy Yannet Alcalá Arata
+* Aydee Sicha Rojas
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## Requisitos del Entorno
+* **Node.js**: v20.x o superior
+* **npm**: v10.x o superior
+* **Expo Go**: Aplicación instalada en celular Android/iOS o un emulador activo.
 
-   ```bash
-   npx expo start
-   ```
+## Estructura del proyecto
+pedidos-artesanales/
+├── app/
+│   ├── (tabs)/
+│   │   ├── _layout.tsx       # Configuración de pestañas
+│   │   ├── catalogo.tsx      # Consumo de API REST (GET)
+│   │   ├── pedidos.tsx       # Lista de pedidos locales en SQLite
+│   │   └── perfil.tsx        # Información de sesión/perfil
+│   ├── _layout.tsx           # Configuración del Stack y SQLiteProvider
+│   ├── crear-pedido.tsx      # Formulario para registrar pedido
+│   ├── detalle-pedido.tsx    # Pantalla para cambiar estado o eliminar
+│   └── index.tsx             # Pantalla de Login / Bienvenida
+├── domain/
+│   └── Pedido.ts             # Interfaces y tipos de TypeScript
+└── infrastructure/
+    ├── api/
+    │   └── productosApi.ts   # Peticiones HTTP con Axios
+    └── db/
+        ├── database.ts       # Creación de tabla SQLite
+        └── pedidoRepository.ts # Consultas SQL (INSERT, SELECT, UPDATE, DELETE)
 
-In the output, you'll find options to open the app in a
+## Instalación y Configuración
+Instalar dependencias
+npm install
+Ejecución del Proyecto
+npx expo start
+Escanear el código QR que aparece en la consola utilizando la app Expo Go desde el teléfono celular.
+## Funcionalidades Implementadas
+Creación automática de la base de datos evaluacion_final.db y tabla pedidos.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Registro de nuevos pedidos (Cliente, Producto, Cantidad, Precio, Estado, Fecha).
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Listado dinámico de pedidos ordenados por fecha/ID.
 
-## Get a fresh project
+Actualización de estado del pedido (PENDIENTE, EN_PROCESO, ENTREGADO, CANCELADO).
 
-When you're ready, run:
+Eliminación de registros de la base de datos local.
 
-```bash
-npm run reset-project
-```
+Persistencia comprobada: Los datos se conservan al cerrar y volver a abrir la app.
+## Pasos para Probar la App
+Prueba de SQLite (Persistencia)
+Iniciar sesión y dirigirse a Pedidos Local.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Presionar "+ Registrar Nuevo Pedido", llenar el formulario y guardar.
 
-## Learn more
+Verificar que el registro aparezca en la lista.
 
-To learn more about developing your project with Expo, look at the following resources:
+Presionar sobre el pedido para cambiar su estado o eliminarlo.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Cerrar por completo la app en el celular, volver a abrirla y verificar que el pedido continúe guardado.
+## Funcionalidades Pendientes
+Integración con Firebase Authentication para login/registro real.
 
-## Join the community
+Sincronización en la nube entre SQLite y Firestore cuando detecte conexión a internet.
 
-Join our community of developers creating universal apps.
+Subida de fotos o comprobantes usando Firebase Storage.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
