@@ -1,36 +1,43 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { router } from 'expo-router';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../infrastructure/firebase/firebaseConfig';
 
 export default function PerfilScreen() {
-  const router = useRouter();
+  const user = auth.currentUser;
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace('/');
+    } catch (error: any) {
+      Alert.alert('Error', 'No se pudo cerrar sesión.');
+    }
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.avatar}>👤</Text>
-      <Text style={styles.nombre}>Vendedor Artesanal</Text>
-      <Text style={styles.rol}>Gestor de Pedidos Local (SQLite)</Text>
-
-      <View style={styles.infoBox}>
-        <Text style={styles.infoText}>📍 Modo Offline: Activado</Text>
-        <Text style={styles.infoText}>💾 Base de datos: evaluacion_final.db</Text>
-        <Text style={styles.infoText}>🏫 Institución: IDAT</Text>
+      <Text style={styles.title}>Perfil de Usuario</Text>
+      
+      <View style={styles.card}>
+        <Text style={styles.label}>Correo Autenticado:</Text>
+        <Text style={styles.value}>{user?.email || 'Usuario Anónimo'}</Text>
       </View>
 
-      <TouchableOpacity style={styles.btnLogout} onPress={() => router.replace('/')}>
-        <Text style={styles.btnLogoutText}>Cerrar Sesión</Text>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutText}>Cerrar Sesión</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: '#F8F9FA' },
-  avatar: { fontSize: 60, marginBottom: 10 },
-  nombre: { fontSize: 20, fontWeight: 'bold', color: '#2C3E50' },
-  rol: { fontSize: 14, color: '#7F8C8D', marginBottom: 30 },
-  infoBox: { backgroundColor: '#FFF', padding: 15, borderRadius: 8, width: '100%', marginBottom: 30, borderWidth: 1, borderColor: '#E0E0E0' },
-  infoText: { fontSize: 14, color: '#34495E', marginBottom: 8 },
-  btnLogout: { backgroundColor: '#E74C3C', width: '100%', padding: 15, borderRadius: 8, alignItems: 'center' },
-  btnLogoutText: { color: '#FFF', fontWeight: 'bold' },
+  container: { flex: 1, padding: 20, backgroundColor: '#f5f5f5', justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#8E44AD', textAlign: 'center', marginBottom: 30 },
+  card: { backgroundColor: '#fff', padding: 20, borderRadius: 10, borderWidth: 1, borderColor: '#ddd', marginBottom: 30 },
+  label: { fontSize: 14, color: '#777', marginBottom: 5 },
+  value: { fontSize: 16, fontWeight: 'bold', color: '#333' },
+  logoutButton: { backgroundColor: '#E74C3C', padding: 15, borderRadius: 8, alignItems: 'center' },
+  logoutText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });

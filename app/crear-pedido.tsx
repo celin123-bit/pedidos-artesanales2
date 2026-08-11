@@ -1,67 +1,101 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useRouter } from 'expo-router';
-import { pedidoRepository } from '../infrastructure/db/pedidoRepository';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet, ScrollView } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CrearPedidoScreen() {
-  const db = useSQLiteContext();
-  const router = useRouter();
+  const params = useLocalSearchParams();
+  const [producto, setProducto] = useState(params.producto ? String(params.producto) : '');
+  const [precio, setPrecio] = useState(params.precio ? String(params.precio) : '');
+  const [cliente, setCliente] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const [clienteNombre, setClienteNombre] = useState('');
-  const [producto, setProducto] = useState('');
-  const [cantidad, setCantidad] = useState('1');
-  const [precio, setPrecio] = useState('');
+  useEffect(() => {
+    loadUserEmail();
+  }, []);
 
-  const handleGuardar = async () => {
-    if (!clienteNombre || !producto || !precio) {
-      Alert.alert('Error', 'Por favor complete todos los campos obligatorios');
+  const loadUserEmail = async () => {
+    const savedEmail = await AsyncStorage.getItem('userEmail');
+    if (savedEmail) setCliente(savedEmail);
+  };
+
+  const handleGuardarPedido = async () => {
+    if (!producto.trim() || !cliente.trim()) {
+      Alert.alert('Atención', 'Por favor completa el nombre del producto y cliente.');
       return;
     }
 
+    setLoading(true);
     try {
-      await pedidoRepository.crear(db, {
-        clienteNombre,
-        producto,
-        cantidad: parseInt(cantidad) || 1,
+      const nuevoPedido = {
+        id: Date.now().toString(),
+        producto: producto.trim(),
         precio: parseFloat(precio) || 0,
-        estado: 'PENDIENTE',
-        fechaRegistro: new Date().toLocaleDateString(),
-      });
+        cliente: cliente.trim(),
+        estado: 'Pendiente',
+        fecha: new Date().toLocaleDateString(),
+      };
 
-      Alert.alert('Éxito', 'Pedido guardado en SQLite correctamente', [
-        { text: 'OK', onPress: () => router.back() }
+      // Guardar en la lista local de pedidos
+      const storedPedidos = await AsyncStorage.getItem('pedidos_list');
+      const pedidosList = storedPedidos ? JSON.parse(storedPedidos) : [];
+      pedidosList.unshift(nuevoPedido);
+      await AsyncStorage.setItem('pedidos_list', JSON.stringify(pedidosList));
+
+      Alert.alert('¡Éxito!', 'Pedido creado correctamente.', [
+        {
+          text: 'Ver Pedidos',
+          onPress: () => router.replace('/(tabs)/pedidos' as any),
+        },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'No se pudo guardar el pedido');
+      Alert.alert('Error', 'No se pudo guardar el pedido.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.label}>Nombre del Cliente *</Text>
-      <TextInput style={styles.input} value={clienteNombre} onChangeText={setClienteNombre} placeholder="Ej. Ana Torres" />
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Nuevo Pedido</Text>
 
-      <Text style={styles.label}>Producto Artesanal *</Text>
-      <TextInput style={styles.input} value={producto} onChangeText={setProducto} placeholder="Ej. Poncho de Alpaca" />
+      <Text style={styles.label}>Producto / Artesanía:</Text>
+      <TextInput
+        style={styles.input}
+        value={producto}
+        onChangeText={setProducto}
+        placeholder="Nombre del producto"
+      />
 
-      <Text style={styles.label}>Cantidad</Text>
-      <TextInput style={styles.input} value={cantidad} onChangeText={setCantidad} keyboardType="numeric" />
+      <Text style={styles.label}>Precio (S/):</Text>
+      <TextInput
+        style={styles.input}
+        value={precio}
+        onChangeText={setPrecio}
+        placeholder="0.00"
+        keyboardType="numeric"
+      />
 
-      <Text style={styles.label}>Precio Unitario (S/) *</Text>
-      <TextInput style={styles.input} value={precio} onChangeText={setPrecio} keyboardType="decimal-pad" placeholder="0.00" />
+      <Text style={styles.label}>Cliente / Correo:</Text>
+      <TextInput
+        style={styles.input}
+        value={cliente}
+        onChangeText={setCliente}
+        placeholder="Correo o nombre del cliente"
+      />
 
-      <TouchableOpacity style={styles.btnGuardar} onPress={handleGuardar}>
-        <Text style={styles.btnText}>💾 Guardar Pedido en SQLite</Text>
+      <TouchableOpacity style={styles.button} onPress={handleGuardarPedido} disabled={loading}>
+        <Text style={styles.buttonText}>{loading ? 'Guardando...' : 'Guardar Pedido'}</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#FFF' },
-  label: { fontSize: 14, fontWeight: 'bold', color: '#2C3E50', marginBottom: 5 },
-  input: { height: 45, borderWidth: 1, borderColor: '#DDD', borderRadius: 8, paddingHorizontal: 10, marginBottom: 15, backgroundColor: '#F9F9F9' },
-  btnGuardar: { backgroundColor: '#27AE60', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-  btnText: { color: '#FFF', fontWeight: 'bold', fontSize: 16 },
+  container: { flexGrow: 1, padding: 20, backgroundColor: '#f8f9fa', justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#8E44AD', textAlign: 'center', marginBottom: 25 },
+  label: { fontSize: 14, color: '#555', marginBottom: 5, fontWeight: '600' },
+  input: { backgroundColor: '#fff', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#ddd', marginBottom: 15 },
+  button: { backgroundColor: '#8E44AD', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
+  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });
